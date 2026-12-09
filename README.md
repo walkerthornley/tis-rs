@@ -125,3 +125,16 @@ Run results are logged with `tracing` under the `tis_rs` target. `info`
 covers each step starting, passing or failing, and the totals. `debug` adds
 the name of each output stored, but not its value. Each step runs inside a `step{name=…}` span, so the
 suite's own logs from inside a step carry the step's name.
+
+## Examples
+
+[examples](examples) has two complete suites, with configs for them:
+`minimal`, which is the smallest, and `wallet`, which is a CLI with `list`,
+`example-config` and `run` against a stand-in wallet service. Its configs
+cover outputs, defaults, failures, a config rejected before anything runs,
+and a secret given at run time. See [examples/README.md](examples/README.md).
+
+```sh
+cargo run --example minimal -- examples/configs/minimal.yaml
+cargo run --example wallet -- list
+```

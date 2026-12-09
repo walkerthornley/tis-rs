@@ -1,0 +1,28 @@
+# For examples/wallet.rs. Two users sign up, one is funded, and they send
+# tokens back and forth:
+#
+#   cargo run --example wallet -- run examples/configs/wallet.yaml \
+#       --defaults '{"operator_key": "op_example"}'
+#
+# `operator_key` is a secret, so this config names it but never gives it. It
+# comes from --defaults at run time, and tis-rs never quotes it back.
+defaults:
+  starting_balance: 100
+steps:
+  - sign_up: { country: PH }
+    outputs: { msisdn: alice }
+  # `sign_up`'s parameters are all optional.
+  - sign_up: {}
+    outputs: { msisdn: bob }
+  - deposit:
+      to: outputs.alice
+      amount: defaults.starting_balance
+      operator_key: defaults.operator_key
+  # A step run more than once is reported as send_tokens[0], send_tokens[1].
+  - send_tokens: { from: outputs.alice, to: outputs.bob, amount: 30 }
+  - send_tokens: { from: outputs.bob, to: outputs.alice, amount: 10 }
+    outputs: { tx_id: payback }
+  - check_balance: { of: outputs.alice, equals: 80 }
+  - refund: { tx_id: outputs.payback }
+  - check_balance: { of: outputs.alice, equals: 70 }
+  - check_balance: { of: outputs.bob, equals: 30 }

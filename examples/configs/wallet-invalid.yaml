@@ -1,0 +1,26 @@
+# For examples/wallet.rs. A config with a mistake, which tis-rs rejects before
+# any step starts, so no one signs up:
+#
+#   cargo run --example wallet -- run examples/configs/wallet-invalid.yaml
+#
+# prints `invalid config: sign_up[1]: ...` and exits with 2.
+#
+# Other mistakes it catches up front, to try in place of the one below:
+#
+#   - send_token: {}                       no step by that name
+#   - sign_up: { county: KE }              no parameter by that name
+#   - sign_up_many: { names: [carol] }
+#     outputs: { dave: dave }              no output by that name
+#   - check_balance: { of: outputs.dave, equals: 0 }
+#                                          no earlier run stores `dave`
+#
+# A run whose parameters use an earlier run's outputs is only checked once
+# that output is in, so `send_tokens` with `amount: 0` and `from:
+# outputs.alice` fails when its turn comes, not up front.
+steps:
+  - sign_up: { country: PH }
+    outputs: { msisdn: alice }
+  # The mistake: `country` takes KE, PH or US.
+  - sign_up: { country: GB }
+    outputs: { msisdn: bob }
+  - check_balance: { of: outputs.alice, equals: 0 }

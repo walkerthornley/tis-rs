@@ -1,0 +1,24 @@
+{
+    "defaults": { "starting_balance": 90 },
+    "steps": [
+        {
+            "sign_up_many": { "names": ["alice", "bob", "carol"], "country": "KE" },
+            "outputs": { "alice": "alice", "bob": "bob", "carol": "carol" }
+        },
+        { "sign_up": null, "outputs": { "msisdn": "dave" } },
+        {
+            "deposit": {
+                "to": "outputs.alice",
+                "amount": "defaults.starting_balance",
+                "operator_key": "defaults.operator_key"
+            }
+        },
+        { "send_tokens": { "from": "outputs.alice", "to": "outputs.bob", "amount": 30 } },
+        { "send_tokens": { "from": "outputs.alice", "to": "outputs.carol", "amount": 30 } },
+        { "send_tokens": { "from": "outputs.carol", "to": "outputs.dave", "amount": 10 } },
+        { "check_balance": { "of": "outputs.alice", "equals": 30 } },
+        { "check_balance": { "of": "outputs.bob", "equals": 30 } },
+        { "check_balance": { "of": "outputs.carol", "equals": 20 } },
+        { "check_balance": { "of": "outputs.dave", "equals": 10 } }
+    ]
+}

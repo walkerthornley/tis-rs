@@ -1,0 +1,24 @@
+# For examples/wallet.rs. Runs that fail, and what tis-rs does then. Give it
+# a key the service rejects:
+#
+#   cargo run --example wallet -- run examples/configs/wallet-failures.yaml \
+#       --defaults '{"operator_key": "not-an-operator-key"}'
+#
+# Every run gets its turn, and the suite exits with 1 once they're done.
+steps:
+  - sign_up: { country: US }
+    outputs: { msisdn: alice }
+  - sign_up: { country: US }
+    outputs: { msisdn: bob }
+  # Fails: the service rejects the key. Its panic message quotes the key, but
+  # the log reads `defaults.operator_key` in its place.
+  - deposit: { to: outputs.alice, amount: 50, operator_key: defaults.operator_key }
+  # Fails: alice has nothing to send, as the deposit failed.
+  - send_tokens: { from: outputs.alice, to: outputs.bob, amount: 20 }
+    outputs: { tx_id: first_send }
+  # Fails without running: the send failed, so its `tx_id` was never stored.
+  - refund: { tx_id: outputs.first_send }
+  # Fails, quoting both balances.
+  - check_balance: { of: outputs.bob, equals: 20 }
+  # Passes, as a failure doesn't stop the runs after it.
+  - check_balance: { of: outputs.alice, equals: 0 }

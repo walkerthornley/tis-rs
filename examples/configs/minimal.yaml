@@ -1,0 +1,10 @@
+# For examples/minimal.rs:
+#
+#   cargo run --example minimal -- examples/configs/minimal.yaml
+#
+# `add` stores its `sum` as `three`, which `expect` then reads as
+# `outputs.three`.
+steps:
+  - add: { a: 1, b: 2 }
+    outputs: { sum: three }
+  - expect: { value: outputs.three, equals: 3 }
